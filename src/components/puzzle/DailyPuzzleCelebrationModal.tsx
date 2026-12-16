@@ -65,7 +65,7 @@ export default function DailyPuzzleCelebrationModal({
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-xl border-4 border-amber-300 dark:border-zinc-700 shadow-2xl overflow-hidden my-6 relative"
+            className="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-xl border-4 border-amber-300 dark:border-zinc-700 shadow-2xl overflow-hidden my-auto relative"
           >
             {/* Top Close */}
             <button

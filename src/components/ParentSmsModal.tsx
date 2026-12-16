@@ -54,7 +54,7 @@ export default function ParentSmsModal() {
         initial={{ scale: 0.92, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.92, opacity: 0 }}
-        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border-2 border-sky-300/80 dark:border-zinc-700 w-full max-w-xl overflow-hidden my-6 flex flex-col max-h-[90vh]"
+        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border-2 border-sky-300/80 dark:border-zinc-700 w-full max-w-xl overflow-hidden my-auto flex flex-col max-h-[90vh]"
       >
         {/* Header */}
         <div className="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 px-6 py-5 text-white relative">

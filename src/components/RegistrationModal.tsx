@@ -172,7 +172,7 @@ export default function RegistrationModal() {
         initial={{ scale: 0.92, opacity: 0, y: 15 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.92, opacity: 0 }}
-        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border-2 border-amber-300/60 dark:border-zinc-700 w-full max-w-xl overflow-hidden my-6"
+        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border-2 border-amber-300/60 dark:border-zinc-700 w-full max-w-xl overflow-hidden my-auto"
       >
         {/* Modal Top Header */}
         <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 px-6 py-5 text-white relative">
