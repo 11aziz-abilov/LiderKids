@@ -225,7 +225,7 @@ export default function DeviceSelectorModal() {
           </div>
 
           {/* Footer note */}
-          <div className="bg-amber-50 dark:bg-zinc-800/80 rounded-2xl p-3.5 border border-amber-200 dark:border-zinc-700 flex items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400 font-medium">
+          <div className="bg-amber-50 dark:bg-zinc-800/80 rounded-2xl p-3.5 border border-amber-200 dark:border-zinc-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400 font-medium">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
@@ -238,7 +238,7 @@ export default function DeviceSelectorModal() {
                 if (!isDeviceSelected) handleSelect(suggestedMode || 'desktop');
                 else closeDeviceSelector();
               }}
-              className="text-xs font-black text-amber-600 dark:text-amber-400 hover:underline shrink-0 cursor-pointer"
+              className="text-xs font-black text-amber-600 dark:text-amber-400 hover:underline sm:shrink-0 cursor-pointer"
             >
               {isDeviceSelected ? 'Yopish' : 'Tavsiya etilgan bilan davom etish →'}
             </button>
