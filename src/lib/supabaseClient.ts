@@ -4,7 +4,11 @@ let _supabaseClient: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  // Supabase's newer "publishable" key replaces the legacy anon key
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    '';
 
   const safeUrl = url || 'https://placeholder-project.supabase.co';
   const safeKey = key || 'placeholder-anon-key';

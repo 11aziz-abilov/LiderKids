@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGame } from '@/context/GameContext';
+import { useGame, type LoginChoice } from '@/context/GameContext';
 import { useDeviceMode } from '@/context/DeviceModeContext';
 import { GradeLevel } from '@/types';
 import { triggerConfetti } from './ConfettiEffect';
@@ -53,6 +53,7 @@ export default function RegistrationModal() {
   const [loginPhone, setLoginPhone] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginChoices, setLoginChoices] = useState<LoginChoice[]>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,6 +88,7 @@ export default function RegistrationModal() {
     const formatted = formatUzbekPhone(e.target.value);
     setLoginPhone(formatted);
     if (loginError) setLoginError('');
+    setLoginChoices([]);
   };
 
   // Validate Step 1
@@ -116,7 +118,7 @@ export default function RegistrationModal() {
       if (validateStep2()) {
         setIsSubmitting(true);
         try {
-          await registerUser({
+          const result = await registerUser({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
             grade,
@@ -130,6 +132,10 @@ export default function RegistrationModal() {
             smsNotificationsEnabled: true,
             lastActiveDate: new Date().toISOString(),
           });
+          if (!result.success) {
+            setErrors({ submit: result.error || 'Hisobni saqlab bo‘lmadi' });
+            return;
+          }
           setStep(3);
           triggerConfetti();
         } finally {
@@ -139,8 +145,7 @@ export default function RegistrationModal() {
     }
   };
 
-  const handleLoginSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleLoginSubmit = async (studentId?: string) => {
     const digits = loginPhone.replace(/\D/g, '');
     if (digits.length < 12) {
       setLoginError('Iltimos, to‘liq telefon raqamini kiriting (masalan: +998 90 123-45-67)');
@@ -150,10 +155,13 @@ export default function RegistrationModal() {
     setIsLoggingIn(true);
     setLoginError('');
     try {
-      const res = await loginUserByPhone(loginPhone);
+      const res = await loginUserByPhone(loginPhone, studentId);
       if (res.success) {
         triggerConfetti();
+        setLoginChoices([]);
         setIsRegistrationModalOpen(false);
+      } else if (res.choices) {
+        setLoginChoices(res.choices);
       } else {
         setLoginError(res.error || 'O‘quvchi topilmadi');
       }
@@ -322,6 +330,26 @@ export default function RegistrationModal() {
                     </p>
                   )}
                 </div>
+
+                {loginChoices.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-black text-zinc-700 dark:text-zinc-300">
+                      Bu raqamda bir nechta o‘quvchi bor. O‘zingizni tanlang:
+                    </p>
+                    {loginChoices.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        disabled={isLoggingIn}
+                        onClick={() => handleLoginSubmit(c.id)}
+                        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-amber-300 dark:border-zinc-700 bg-amber-50 dark:bg-zinc-800 hover:border-amber-500 text-sm font-black text-zinc-800 dark:text-zinc-100 transition cursor-pointer disabled:opacity-60"
+                      >
+                        <span className="truncate">{c.name}</span>
+                        <span className="shrink-0 text-xs text-orange-600 dark:text-orange-400">{c.grade}-sinf</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <div className="pt-2">
                   <button
@@ -621,6 +649,12 @@ export default function RegistrationModal() {
                     O‘zbekiston aloqa operatorlari raqami (+998). Natijalar xavfsiz saqlanadi.
                   </p>
                 </div>
+
+                {errors.submit && (
+                  <p className="text-xs text-red-500 font-semibold bg-red-50 dark:bg-red-950/40 p-2.5 rounded-xl border border-red-200 dark:border-red-800">
+                    ⚠️ {errors.submit}
+                  </p>
+                )}
               </motion.div>
             )}
 

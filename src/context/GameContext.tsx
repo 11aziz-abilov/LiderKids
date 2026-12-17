@@ -61,6 +61,19 @@ const LION_STAGES: Record<GradeLevel, LionStage> = {
   },
 };
 
+export interface LoginChoice {
+  id: string;
+  name: string;
+  grade: number;
+}
+
+export interface LoginResult {
+  success: boolean;
+  error?: string;
+  /** Set when several students share the phone number and one must be picked */
+  choices?: LoginChoice[];
+}
+
 interface GameContextType {
   progress: UserProgress;
   lionStage: LionStage;
@@ -105,9 +118,9 @@ interface GameContextType {
   markLessonCompleted: (lessonId: string) => boolean;
   markQuizCompleted: (quizId: string) => void;
   toggleSound: () => void;
-  registerUser: (profileData: Omit<UserProfile, 'isRegistered' | 'registeredAt' | 'academicYear' | 'academicYearEndDate'>) => void;
+  registerUser: (profileData: Omit<UserProfile, 'isRegistered' | 'registeredAt' | 'academicYear' | 'academicYearEndDate'>) => Promise<{ success: boolean; error?: string }>;
   continueAsGuest: () => void;
-  loginUserByPhone: (phone: string) => Promise<{ success: boolean; error?: string }>;
+  loginUserByPhone: (phone: string, studentId?: string) => Promise<LoginResult>;
   updateProfile: (profileData: Partial<UserProfile>) => void;
   advanceAcademicYearManually: () => void;
   clearPromotionNotice: () => void;
@@ -886,7 +899,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return '';
   }, [progress.profile?.id]);
 
-  const registerUser = async (profileData: Omit<UserProfile, 'isRegistered' | 'registeredAt' | 'academicYear' | 'academicYearEndDate'>) => {
+  const registerUser = async (profileData: Omit<UserProfile, 'isRegistered' | 'registeredAt' | 'academicYear' | 'academicYearEndDate'>): Promise<{ success: boolean; error?: string }> => {
+    const saveError = 'Hisobni saqlab bo‘lmadi. Internetni tekshirib, birozdan so‘ng qayta urinib ko‘ring.';
     const fullName = `${profileData.firstName} ${profileData.lastName}`.trim();
     const { academicYear, endDate } = getCurrentAcademicYear();
 
@@ -904,21 +918,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         }),
       });
 
-      let studentDbId = '';
-      let initialCoins = 0;
-      let initialXp = 0;
-      let initialStreak = 0;
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data.student) {
-          studentDbId = data.student.id;
-          initialCoins = data.student.coins ?? 0;
-          initialXp = data.student.xp ?? 0;
-          initialStreak = data.student.streak ?? 0;
-          localStorage.setItem('liderkids_student_id', studentDbId);
-        }
+      // Without a database record the account could never be opened again by phone
+      const data = res.ok ? await res.json() : null;
+      if (!data?.student?.id) {
+        return { success: false, error: saveError };
       }
+
+      const studentDbId: string = data.student.id;
+      const initialCoins = data.student.coins ?? 0;
+      const initialXp = data.student.xp ?? 0;
+      const initialStreak = data.student.streak ?? 0;
 
       const nextProfile: UserProfile = {
         ...profileData,
@@ -945,6 +954,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProgress));
         localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
+        localStorage.setItem('liderkids_student_id', studentDbId);
+        localStorage.removeItem('liderkids_is_guest');
       } catch {}
 
       // Fetch first 15-minute link code for bot
@@ -960,11 +971,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (err) {
       console.warn('registerUser error:', err);
+      return { success: false, error: saveError };
     }
 
     if (progress.soundEnabled) {
       sound.playVictory();
     }
+    return { success: true };
   };
 
   const continueAsGuest = useCallback(() => {
@@ -1002,14 +1015,21 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
   }, [progress]);
 
-  const loginUserByPhone = async (phone: string): Promise<{ success: boolean; error?: string }> => {
+  const loginUserByPhone = async (phone: string, studentId?: string): Promise<LoginResult> => {
     try {
       const cleanPhone = phone.trim();
-      const res = await fetch(`/api/auth/student?phone=${encodeURIComponent(cleanPhone)}`);
+      const res = await fetch(
+        studentId
+          ? `/api/auth/student?studentId=${encodeURIComponent(studentId)}`
+          : `/api/auth/student?phone=${encodeURIComponent(cleanPhone)}`
+      );
       if (!res.ok) {
         return { success: false, error: 'Server xatoligi yuz berdi' };
       }
       const data = await res.json();
+      if (data.choices?.length) {
+        return { success: false, choices: data.choices };
+      }
       if (!data.student) {
         return {
           success: false,
@@ -1044,8 +1064,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         isBotLinked: s.isBotLinked || false,
       };
 
+      // Do not mix a guest's or another student's local progress into this account
+      const base = progress.profile?.id === s.id
+        ? progress
+        : { ...defaultProgress, soundEnabled: progress.soundEnabled };
+
       const loadedProgress: UserProgress = {
-        ...progress,
+        ...base,
         name: s.name,
         grade: (s.grade || 1) as GradeLevel,
         coins: s.coins ?? 0,
@@ -1061,6 +1086,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(loadedProgress));
         localStorage.setItem(PROFILE_KEY, JSON.stringify(loadedProfile));
         localStorage.setItem('liderkids_student_id', s.id);
+        localStorage.removeItem('liderkids_is_guest');
       } catch {}
 
       if (progress.soundEnabled) {
@@ -1185,6 +1211,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setProgress(defaultProgress);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PROFILE_KEY);
+      localStorage.removeItem('liderkids_student_id');
+      localStorage.removeItem('liderkids_is_guest');
     } catch {
       // ignore
     }

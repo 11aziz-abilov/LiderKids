@@ -3,6 +3,27 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin';
 
 export const dynamic = 'force-dynamic';
 
+/**
+ * Phones are stored formatted ("+998 (90) 123-45-67"), so match the last 9 digits
+ * with any separators between them, then verify on digits only.
+ */
+async function findStudentsByPhone(phone: string) {
+  const last9 = phone.replace(/\D/g, '').slice(-9);
+  if (last9.length !== 9) return { students: [], error: null };
+
+  const { data, error } = await supabaseAdmin
+    .from('students')
+    .select('*')
+    .ilike('parent_phone', `%${last9.split('').join('%')}`)
+    .order('created_at', { ascending: true })
+    .limit(50);
+
+  const students = (data || []).filter(
+    (s) => String(s.parent_phone || '').replace(/\D/g, '').slice(-9) === last9
+  );
+  return { students, error };
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -13,20 +34,14 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'studentId yoki phone talab qilinadi' }, { status: 400 });
     }
 
-    let query = supabaseAdmin.from('students').select('*');
-    if (studentId) {
-      query = query.eq('id', studentId);
-    } else if (phone) {
-      const digits = phone.replace(/\D/g, '');
-      const last9 = digits.slice(-9);
-      if (last9.length === 9) {
-        query = query.ilike('parent_phone', `%${last9}%`);
-      } else {
-        query = query.eq('parent_phone', phone.trim());
-      }
-    }
-
-    const { data: students, error } = await query.limit(1);
+    const { students, error } = studentId
+      ? await supabaseAdmin
+          .from('students')
+          .select('*')
+          .eq('id', studentId)
+          .limit(1)
+          .then(({ data, error }) => ({ students: data, error }))
+      : await findStudentsByPhone(phone || '');
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -34,6 +49,14 @@ export async function GET(request: Request) {
 
     if (!students || students.length === 0) {
       return NextResponse.json({ student: null }, { status: 200 });
+    }
+
+    // Several children can share one parent phone: let the user pick
+    if (students.length > 1) {
+      return NextResponse.json({
+        student: null,
+        choices: students.map((s) => ({ id: s.id, name: s.name, grade: s.grade })),
+      });
     }
 
     const student = students[0];
@@ -75,13 +98,12 @@ export async function POST(request: Request) {
     const studentGrade = Math.min(4, Math.max(1, parseInt(grade, 10) || 1));
 
     // Check if student with this phone and name already exists
-    const { data: existingStudents } = await supabaseAdmin
-      .from('students')
-      .select('*')
-      .eq('parent_phone', cleanPhone)
-      .limit(5);
+    const { students: existingStudents, error: lookupError } = await findStudentsByPhone(cleanPhone);
+    if (lookupError) {
+      return NextResponse.json({ error: lookupError.message }, { status: 500 });
+    }
 
-    let matchedStudent = existingStudents?.find(
+    const matchedStudent = existingStudents.find(
       (s) => s.name.toLowerCase() === cleanName.toLowerCase()
     );
 
