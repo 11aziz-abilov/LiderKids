@@ -1,17 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGame } from '@/context/GameContext';
 import { Sparkles, Award, Zap, Heart, ShoppingBag, Music, Flame, Hand, Smile } from 'lucide-react';
 import Link from 'next/link';
-import FullBodyLionCharacter, { LionAction } from './FullBodyLionCharacter';
+import type { LionAction } from './FullBodyLionCharacter';
+import Lion3D from './Lion3D';
 
 export default function MascotLion() {
   const { progress, lionStage } = useGame();
   const [action, setAction] = useState<LionAction>('idle');
   const [speechText, setSpeechText] = useState<string | null>(null);
   const [clickCount, setClickCount] = useState(0);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(idleTimer.current), []);
 
   const isGirl = progress.profile?.gender === 'girl';
 
@@ -68,9 +71,8 @@ export default function MascotLion() {
     setSpeechText(randomQuote);
 
     // Revert to idle after 3.5 seconds
-    setTimeout(() => {
-      setAction('idle');
-    }, 3500);
+    clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => setAction('idle'), 3500);
   };
 
   const handleLionClick = () => {
@@ -124,6 +126,8 @@ export default function MascotLion() {
                     {action === 'dance' && 'Raqsga tushmoqda! 💃🎶'}
                     {action === 'jump' && 'Baland sakradi! ⭐'}
                     {action === 'roar' && 'Qahramonona bo‘kirdi! 🦁🔥'}
+                    {action === 'flex' && 'Kuchini ko‘rsatdi! 💪'}
+                    {action === 'study' && 'Kitob o‘qimoqda! 📚'}
                   </span>
                 </motion.div>
               )}
@@ -132,13 +136,13 @@ export default function MascotLion() {
             {/* Glowing Base Halo */}
             <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-orange-400 rounded-full blur-2xl opacity-35 group-hover:opacity-65 transition-opacity pointer-events-none" />
 
-            {/* FULL-BODY LION / LIONESS SVG CHARACTER */}
-            <FullBodyLionCharacter
+            {/* 3D LION / LIONESS CHARACTER */}
+            <Lion3D
               grade={progress.grade}
               gender={progress.profile?.gender || 'boy'}
               equipped={progress.equippedItems || {}}
               action={action}
-              size="lg"
+              className="w-72 h-96 max-w-full"
             />
 
             {/* Click me hint badge */}

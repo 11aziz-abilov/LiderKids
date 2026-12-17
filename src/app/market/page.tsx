@@ -7,7 +7,8 @@ import { MarketCategory, MarketItem } from '@/types';
 import { triggerConfetti } from '@/components/ConfettiEffect';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import FullBodyLionCharacter, { LionAction } from '@/components/FullBodyLionCharacter';
+import type { LionAction } from '@/components/FullBodyLionCharacter';
+import Lion3D from '@/components/Lion3D';
 import {
   ShoppingBag,
   Coins,
@@ -160,12 +161,12 @@ export default function MarketPage() {
               <div className="absolute inset-0 bg-amber-400/15 rounded-3xl blur-xl pointer-events-none" />
 
               {/* LIVE FULL-BODY CHARACTER */}
-              <FullBodyLionCharacter
+              <Lion3D
                 grade={progress.grade}
                 gender={userGender}
                 equipped={equipped}
                 action={characterAction}
-                size="md"
+                className="w-full h-full"
               />
             </div>
 
