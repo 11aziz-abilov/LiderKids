@@ -14,6 +14,7 @@ import GlobalStreakModals from '@/components/GlobalStreakModals';
 import SherchaAiAssistantModal from '@/components/SherchaAiAssistantModal';
 import FloatingAiAssistantButton from '@/components/FloatingAiAssistantButton';
 import CustomCursor from '@/components/CustomCursor';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -44,8 +45,12 @@ export default function RootLayout({
   return (
     <html
       lang="uz"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-amber-50/30 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-amber-400 selection:text-amber-950 font-sans overflow-x-hidden">
         <CustomCursor />
         <DeviceModeProvider>

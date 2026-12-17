@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
+/* Day / night theme is chosen by <html data-theme>, see ThemeToggle.tsx */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* In-between shades used by dark surfaces; Tailwind has no such steps by default */
+  --color-zinc-650: #494951;
+  --color-zinc-750: #333338;
+  --color-zinc-850: #1f1f23;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 html, body {

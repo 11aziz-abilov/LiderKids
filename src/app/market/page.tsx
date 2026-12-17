@@ -156,7 +156,7 @@ export default function MarketPage() {
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
           {/* Left: Full Body Mascot Character Visual with Live Equipment */}
           <div className="flex flex-col items-center">
-            <div className="relative w-60 h-72 sm:w-64 sm:h-80 bg-gradient-to-tr from-amber-100/70 via-orange-50/50 to-amber-100/70 dark:from-zinc-800 dark:to-zinc-800/60 rounded-3xl flex items-center justify-center border-4 border-amber-300 dark:border-zinc-700 shadow-inner overflow-hidden p-2">
+            <div className="relative w-60 h-72 sm:w-64 sm:h-80 bg-gradient-to-tr from-amber-100/70 via-orange-50/50 to-amber-100/70 dark:from-zinc-800 dark:via-zinc-800 dark:to-zinc-800/60 rounded-3xl flex items-center justify-center border-4 border-amber-300 dark:border-zinc-700 shadow-inner overflow-hidden p-2">
               {/* Floating Glow */}
               <div className="absolute inset-0 bg-amber-400/15 rounded-3xl blur-xl pointer-events-none" />
 
@@ -174,21 +174,21 @@ export default function MarketPage() {
             <div className="mt-3 flex items-center gap-1">
               <button
                 onClick={() => setCharacterAction('wave')}
-                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 transition flex items-center gap-1"
+                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 transition flex items-center gap-1"
                 title="Salom berish"
               >
                 <Hand className="w-3 h-3" /> Salom
               </button>
               <button
                 onClick={() => setCharacterAction('dance')}
-                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 transition flex items-center gap-1"
+                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 dark:bg-pink-950/60 dark:hover:bg-pink-900/60 dark:text-pink-300 transition flex items-center gap-1"
                 title="Raqsga tushish"
               >
                 <Music className="w-3 h-3" /> Raqs
               </button>
               <button
                 onClick={() => setCharacterAction('idle')}
-                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
+                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 transition"
               >
                 Normal
               </button>

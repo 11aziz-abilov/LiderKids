@@ -8,6 +8,7 @@ import { useDeviceMode } from '@/context/DeviceModeContext';
 import { GradeLevel } from '@/types';
 import { Flame, Coins, Volume2, VolumeX, BookOpen, CheckCircle2, Trophy, Crown, User, GraduationCap, ShoppingBag, Smartphone, Tablet, Laptop, Swords } from 'lucide-react';
 import { motion } from 'framer-motion';
+import ThemeToggle from './ThemeToggle';
 
 export default function Header() {
   const pathname = usePathname();
@@ -39,7 +40,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b-2 border-amber-200 dark:border-zinc-800 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between py-2 sm:py-0 sm:h-20 gap-x-3 gap-y-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between py-2 lg:py-0 lg:h-20 gap-x-3 gap-y-2">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
             <motion.div
@@ -51,9 +52,6 @@ export default function Header() {
             <div className="flex flex-col">
               <span className="text-xl sm:text-2xl font-black tracking-tight text-amber-500 group-hover:text-amber-600 transition-colors">
                 Lider<span className="text-orange-500">Kids</span>
-              </span>
-              <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest -mt-1 hidden sm:block">
-                Prezident Maktabiga Tayyorlov
               </span>
             </div>
           </Link>
@@ -87,13 +85,13 @@ export default function Header() {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setGrade(g)}
                       aria-label={`${g}-sinf`}
-                      className={`px-3 py-1 text-xs sm:text-sm font-extrabold rounded-xl transition-all ${
+                      className={`px-3 sm:px-2 xl:px-3 py-1 text-xs sm:text-sm font-extrabold whitespace-nowrap rounded-xl transition-all ${
                         isActive
                           ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/30 scale-105'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-amber-600 hover:bg-white/60 dark:hover:bg-zinc-700/50'
                       }`}
                     >
-                      {g}<span className="hidden sm:inline">-sinf</span>
+                      {g}<span className="hidden xl:inline">-sinf</span>
                     </motion.button>
                   );
                 })}
@@ -102,11 +100,11 @@ export default function Header() {
           )}
 
           {/* Mukofotlar & Sozlamalar */}
-          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between lg:justify-end gap-1 min-[420px]:gap-2 sm:gap-3 w-full lg:w-auto">
             {/* Coins */}
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="flex items-center gap-1.5 bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 px-3 py-1.5 rounded-2xl border-2 border-amber-300 dark:border-amber-700 shadow-sm"
+              className="flex items-center gap-1.5 bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 px-2 min-[420px]:px-3 py-1.5 rounded-2xl border-2 border-amber-300 dark:border-amber-700 shadow-sm"
               title="Sizning tangalaringiz"
             >
               <Coins className="w-5 h-5 text-amber-500 fill-amber-400 animate-spin-slow" />
@@ -117,7 +115,7 @@ export default function Header() {
             <Link href="/#streak-rewards">
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="flex items-center gap-1.5 bg-orange-100/80 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200 px-3 py-1.5 rounded-2xl border-2 border-orange-300 dark:border-orange-700 shadow-sm cursor-pointer hover:border-orange-500 transition"
+                className="flex items-center gap-1.5 bg-orange-100/80 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200 px-2 min-[420px]:px-3 py-1.5 rounded-2xl border-2 border-orange-300 dark:border-orange-700 shadow-sm cursor-pointer hover:border-orange-500 transition"
                 title="LiderKids Brend Sovg‘alari (Ruchka, Kepka, Stakan, Futbolka)"
               >
                 <Flame className="w-5 h-5 text-orange-500 fill-orange-500 animate-pulse" />
@@ -140,10 +138,9 @@ export default function Header() {
               ) : (
                 <Laptop className="w-4 h-4 text-blue-500" />
               )}
-              <span className="hidden xl:inline text-[11px] font-black">
-                {deviceMode === 'mobile' ? 'Telefon' : deviceMode === 'tablet' ? 'Planshet' : 'Kompyuter'}
-              </span>
             </motion.button>
+
+            <ThemeToggle />
 
             {/* Ovoz tugmasi */}
             <motion.button
@@ -168,7 +165,7 @@ export default function Header() {
               title="Shercha AI yordamchisidan so'rang"
             >
               <span className="text-base select-none">🦁</span>
-              <span className="hidden md:inline">Shercha AI</span>
+              <span className="hidden xl:inline whitespace-nowrap">Shercha AI</span>
             </motion.button>
 
             {/* Ota-onalar Nazorat Markazi (Telegram Bot) */}
@@ -192,7 +189,7 @@ export default function Header() {
                 title="Profil ma‘lumotlari va bog‘langan karta"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline max-w-[90px] truncate">
+                <span className="hidden md:inline lg:hidden xl:inline max-w-[90px] truncate">
                   {progress.profile.firstName}
                 </span>
               </motion.button>
@@ -204,10 +201,7 @@ export default function Header() {
                 className="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white px-3 py-1.5 rounded-2xl shadow-md text-xs sm:text-sm font-black transition cursor-pointer"
                 title="To‘liq hisob ochish va 100 tanga olish"
               >
-                <span>👤 Mehmon</span>
-                <span className="bg-white/25 text-[10px] px-1.5 py-0.5 rounded-full font-black text-yellow-100">
-                  Ro‘yxatdan o‘tish
-                </span>
+                <span className="whitespace-nowrap">👤 Mehmon</span>
               </motion.button>
             ) : (
               <motion.button
