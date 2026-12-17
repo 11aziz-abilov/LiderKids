@@ -39,17 +39,17 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b-2 border-amber-200 dark:border-zinc-800 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between py-2 sm:py-0 sm:h-20 gap-x-3 gap-y-2">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
             <motion.div
               whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
-              className="w-12 h-12 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-md text-2xl"
+              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-md text-2xl"
             >
               🦁
             </motion.div>
             <div className="flex flex-col">
-              <span className="text-2xl font-black tracking-tight text-amber-500 group-hover:text-amber-600 transition-colors">
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-amber-500 group-hover:text-amber-600 transition-colors">
                 Lider<span className="text-orange-500">Kids</span>
               </span>
               <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest -mt-1 hidden sm:block">
@@ -86,13 +86,14 @@ export default function Header() {
                       key={g}
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setGrade(g)}
+                      aria-label={`${g}-sinf`}
                       className={`px-3 py-1 text-xs sm:text-sm font-extrabold rounded-xl transition-all ${
                         isActive
                           ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/30 scale-105'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-amber-600 hover:bg-white/60 dark:hover:bg-zinc-700/50'
                       }`}
                     >
-                      {g}-sinf
+                      {g}<span className="hidden sm:inline">-sinf</span>
                     </motion.button>
                   );
                 })}
@@ -101,7 +102,7 @@ export default function Header() {
           )}
 
           {/* Mukofotlar & Sozlamalar */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
             {/* Coins */}
             <motion.div
               whileHover={{ scale: 1.05 }}
@@ -181,8 +182,8 @@ export default function Header() {
               <Smartphone className="w-5 h-5" />
             </motion.button>
 
-            {/* Profile / Ro'yxatdan o'tish */}
-            {progress.profile?.isRegistered ? (
+            {/* Profile / Ro'yxatdan o'tish (mobil rejimda pastki menyuda turadi) */}
+            {deviceMode === 'mobile' ? null : progress.profile?.isRegistered ? (
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}

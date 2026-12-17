@@ -133,22 +133,22 @@ export default function HomePage() {
 
           {/* Quick Stat Pill Cards */}
           <div className="flex flex-row md:flex-col gap-3 w-full md:w-auto">
-            <div className="flex-1 md:flex-none flex items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20 shadow-inner">
-              <div className="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center font-bold text-lg shadow">
+            <div className="flex-1 min-w-0 md:flex-none flex items-center gap-2 sm:gap-3 bg-white/15 backdrop-blur-md px-2.5 sm:px-4 py-3 rounded-2xl border border-white/20 shadow-inner">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center font-bold text-lg shadow">
                 🪙
               </div>
               <div>
-                <div className="text-xs font-bold text-amber-100 uppercase">Jami tangalar</div>
+                <div className="text-[10px] sm:text-xs font-bold text-amber-100 uppercase">Jami tangalar</div>
                 <div className="text-xl font-black">{progress.coins} ta</div>
               </div>
             </div>
 
-            <div className="flex-1 md:flex-none flex items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20 shadow-inner">
-              <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-lg shadow">
+            <div className="flex-1 min-w-0 md:flex-none flex items-center gap-2 sm:gap-3 bg-white/15 backdrop-blur-md px-2.5 sm:px-4 py-3 rounded-2xl border border-white/20 shadow-inner">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-lg shadow">
                 🔥
               </div>
               <div>
-                <div className="text-xs font-bold text-amber-100 uppercase">Olovchalar (Streak)</div>
+                <div className="text-[10px] sm:text-xs font-bold text-amber-100 uppercase">Olovchalar (Streak)</div>
                 <div className="text-xl font-black">{progress.streaks} ta</div>
               </div>
             </div>
