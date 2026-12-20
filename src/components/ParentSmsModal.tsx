@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { motion } from 'framer-motion';
 import {
@@ -12,8 +12,10 @@ import {
   Copy,
   Check,
   RefreshCw,
-  ExternalLink,
+  Send,
 } from 'lucide-react';
+
+const BOT_URL = 'https://t.me/LiderKidsNazoratBot';
 
 export default function ParentSmsModal() {
   const {
@@ -21,16 +23,34 @@ export default function ParentSmsModal() {
     setIsSmsModalOpen,
     progress,
     refreshBotSyncCode,
+    checkBotLinkStatus,
+    setIsRegistrationModalOpen,
   } = useGame();
 
   const [copiedCode, setCopiedCode] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  if (!isSmsModalOpen) return null;
-
   const profile = progress.profile;
+  const studentId = profile?.id;
   const isBotLinked = Boolean(profile?.isBotLinked);
   const botCode = profile?.botSyncCode || '';
+
+  // Notice the link while the parent is confirming it in Telegram
+  useEffect(() => {
+    if (!isSmsModalOpen || !studentId) return;
+    checkBotLinkStatus();
+    if (isBotLinked) return;
+    const timer = setInterval(checkBotLinkStatus, 5000);
+    return () => clearInterval(timer);
+  }, [isSmsModalOpen, studentId, isBotLinked, checkBotLinkStatus]);
+
+  useEffect(() => {
+    if (isSmsModalOpen && studentId && !isBotLinked && !botCode) {
+      refreshBotSyncCode();
+    }
+  }, [isSmsModalOpen, studentId, isBotLinked, botCode, refreshBotSyncCode]);
+
+  if (!isSmsModalOpen) return null;
 
   const handleCopyCode = () => {
     if (!botCode) return;
@@ -66,8 +86,8 @@ export default function ParentSmsModal() {
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-white/30">
+          <div className="flex items-center gap-3 pr-10">
+            <div className="shrink-0 w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-white/30">
               🤖
             </div>
             <div>
@@ -75,12 +95,12 @@ export default function ParentSmsModal() {
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight">
                   Ota-onalar Nazorat Markazi
                 </h3>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-sky-100 border border-white/30">
+                <span className="hidden sm:inline text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-sky-100 border border-white/30">
                   Telegram Bot
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-sky-100 font-medium">
-                Kunlik hisobotlar (20:00) va 24 soat kirmaganda ogohlantirish
+                Kunlik hisobotlar (20:00) va 24 soat dars qilmasa ogohlantirish
               </p>
             </div>
           </div>
@@ -110,6 +130,22 @@ export default function ParentSmsModal() {
                 </div>
               </div>
             </div>
+          ) : !studentId ? (
+            <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl border-2 border-amber-300 dark:border-amber-800 space-y-3 shadow-sm">
+              <p className="text-sm font-bold text-amber-950 dark:text-amber-100">
+                Botni ulash uchun avval ro‘yxatdan o‘ting: mehmon natijalari ota-onaga yuborilmaydi.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSmsModalOpen(false);
+                  setIsRegistrationModalOpen(true);
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-black transition active:scale-95 cursor-pointer"
+              >
+                Ro‘yxatdan o‘tish
+              </button>
+            </div>
           ) : (
             <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl border-2 border-amber-300 dark:border-amber-800 space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
@@ -124,7 +160,7 @@ export default function ParentSmsModal() {
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Ota-ona Telegram boti orqali farzandining test natijalari va zaif mavzularini ko‘rib turishi uchun quyidagi 6 xonali kodni botga yuboring:
+                Ota-ona Telegram boti orqali farzandining test natijalari va qiynalayotgan fanlarini ko‘rib turishi uchun tugmani bosing yoki 6 xonali kodni botga yuboring. Kod 15 daqiqa amal qiladi.
               </p>
 
               {/* 6-digit Code Box */}
@@ -167,18 +203,18 @@ export default function ParentSmsModal() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs pt-1">
-                <span className="text-zinc-500">Telegram Bot:</span>
-                <a
-                  href="https://t.me/LiderKidsNazoratBot"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono font-black text-sky-600 hover:underline flex items-center gap-1"
-                >
-                  <span>@LiderKidsNazoratBot</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              <a
+                href={botCode ? `${BOT_URL}?start=${botCode}` : BOT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-black flex items-center justify-center gap-2 transition active:scale-95"
+              >
+                <Send className="w-4 h-4" />
+                <span>Telegramda ulash</span>
+              </a>
+              <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+                Bot: <span className="font-mono font-bold">@LiderKidsNazoratBot</span>
+              </p>
             </div>
           )}
 
@@ -190,14 +226,14 @@ export default function ParentSmsModal() {
                 <span>Har kuni soat 20:00 da</span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Ota-onaga kunlik to‘g‘ri javoblar foizi, yechilgan testlar soni va zaif mavzular bo‘yicha avtomatik xulosa boradi.
+                Ota-onaga bajarilgan darslar, yechilgan savollar, to‘g‘ri javoblar foizi va qiynalayotgan fanlar haqida xulosa boradi.
               </p>
             </div>
 
             <div className="bg-zinc-50 dark:bg-zinc-800/80 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-700 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-black text-zinc-900 dark:text-zinc-100">
                 <Award className="w-4 h-4 text-orange-500" />
-                <span>24 soat kirmasa eslatma</span>
+                <span>24 soat dars qilmasa eslatma</span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 O‘quvchining olovchasi (streak) o‘chmasligi va tartibli tayyorgarlik uchun bot orqali ogohlantirish yuboriladi.

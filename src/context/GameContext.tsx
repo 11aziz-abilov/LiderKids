@@ -724,7 +724,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
       return true;
     },
-    [currentWeekId, progress.scheduledLessonsProgress, progress.soundEnabled]
+    [currentWeekId, progress.scheduledLessonsProgress, progress.soundEnabled, progress.profile?.id]
   );
 
   const saveWeeklyExamResult = useCallback((result: WeeklyExamResult) => {
@@ -847,22 +847,30 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         if (data.student) {
-          setProgress((prev) => ({
-            ...prev,
-            coins: data.student.coins,
-            xp: data.student.xp,
-            streaks: data.student.streak,
-            profile: prev.profile
-              ? {
-                  ...prev.profile,
-                  isBotLinked: Boolean(data.student.isBotLinked),
-                }
-              : undefined,
-          }));
+          const isBotLinked = Boolean(data.student.isBotLinked);
+          setProgress((prev) =>
+            prev.profile && Boolean(prev.profile.isBotLinked) !== isBotLinked
+              ? { ...prev, profile: { ...prev.profile, isBotLinked } }
+              : prev
+          );
         }
       }
     } catch {}
   }, [progress.profile?.id]);
+
+  // Link codes live 15 minutes on the server: drop ours a little earlier so an open modal asks for a new one
+  useEffect(() => {
+    const code = progress.profile?.botSyncCode;
+    if (!code) return;
+    const timer = setTimeout(() => {
+      setProgress((prev) =>
+        prev.profile?.botSyncCode === code
+          ? { ...prev, profile: { ...prev.profile, botSyncCode: '' } }
+          : prev
+      );
+    }, 14 * 60 * 1000);
+    return () => clearTimeout(timer);
+  }, [progress.profile?.botSyncCode]);
 
   const refreshBotSyncCode = useCallback(async (): Promise<string> => {
     const studentId = progress.profile?.id;
