@@ -1,84 +1,43 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { findStudentsByPhone, isBotLinked } from '@/lib/students';
+import { endStudentSession, getSessionStudentId, startStudentSession } from '@/lib/studentSession';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Phones are stored formatted ("+998 (90) 123-45-67"), so match the last 9 digits
- * with any separators between them, then verify on digits only.
- */
-async function findStudentsByPhone(phone: string) {
-  const last9 = phone.replace(/\D/g, '').slice(-9);
-  if (last9.length !== 9) return { students: [], error: null };
-
-  const { data, error } = await supabaseAdmin
-    .from('students')
-    .select('*')
-    .ilike('parent_phone', `%${last9.split('').join('%')}`)
-    .order('created_at', { ascending: true })
-    .limit(50);
-
-  const students = (data || []).filter(
-    (s) => String(s.parent_phone || '').replace(/\D/g, '').slice(-9) === last9
-  );
-  return { students, error };
-}
-
-export async function GET(request: Request) {
+/** The logged-in student's own data. */
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const studentId = searchParams.get('studentId');
-    const phone = searchParams.get('phone');
-
-    if (!studentId && !phone) {
-      return NextResponse.json({ error: 'studentId yoki phone talab qilinadi' }, { status: 400 });
+    const studentId = await getSessionStudentId();
+    if (!studentId) {
+      return NextResponse.json({ error: 'Avval hisobingizga kiring' }, { status: 401 });
     }
 
-    const { students, error } = studentId
-      ? await supabaseAdmin
-          .from('students')
-          .select('*')
-          .eq('id', studentId)
-          .limit(1)
-          .then(({ data, error }) => ({ students: data, error }))
-      : await findStudentsByPhone(phone || '');
+    const { data, error } = await supabaseAdmin
+      .from('students')
+      .select('*')
+      .eq('id', studentId)
+      .limit(1);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
-
-    if (!students || students.length === 0) {
-      return NextResponse.json({ student: null }, { status: 200 });
+    if (!data || data.length === 0) {
+      return NextResponse.json({ student: null });
     }
-
-    // Several children can share one parent phone: let the user pick
-    if (students.length > 1) {
-      return NextResponse.json({
-        student: null,
-        choices: students.map((s) => ({ id: s.id, name: s.name, grade: s.grade })),
-      });
-    }
-
-    const student = students[0];
-
-    // Check if telegram bot is linked
-    const { data: parentLinks } = await supabaseAdmin
-      .from('parent_links')
-      .select('telegram_chat_id')
-      .eq('student_id', student.id)
-      .limit(1);
-
-    const isBotLinked = Boolean(parentLinks && parentLinks.length > 0);
 
     return NextResponse.json({
-      student: {
-        ...student,
-        isBotLinked,
-      },
+      student: { ...data[0], isBotLinked: await isBotLinked(studentId) },
     });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Server xatoligi' }, { status: 500 });
   }
+}
+
+/** Log out of this device. */
+export async function DELETE() {
+  await endStudentSession();
+  return NextResponse.json({ success: true });
 }
 
 export async function POST(request: Request) {
@@ -114,6 +73,7 @@ export async function POST(request: Request) {
         .update({ last_active_at: new Date().toISOString() })
         .eq('id', matchedStudent.id);
 
+      await startStudentSession(matchedStudent.id);
       return NextResponse.json({
         success: true,
         isNew: false,
@@ -146,6 +106,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    await startStudentSession(inserted.id);
     return NextResponse.json({
       success: true,
       isNew: true,

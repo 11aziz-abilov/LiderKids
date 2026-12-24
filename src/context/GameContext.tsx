@@ -371,9 +371,27 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         if (storedStudentId) {
           // Fetch real fresh data from Supabase
           try {
-            const res = await fetch(`/api/auth/student?studentId=${storedStudentId}`);
-            if (res.ok) {
-              const data = await res.json();
+            let res = await fetch('/api/auth/student');
+            let data = res.ok ? await res.json() : null;
+
+            // No session for this student yet (account saved before sessions existed):
+            // log in again with the phone kept on this device
+            if (res.status === 401 || (data && data.student?.id !== storedStudentId)) {
+              const savedProfile = parsedProgress?.profile;
+              res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  phone: savedProfile?.parentPhoneNumber || savedProfile?.phoneNumber || '-',
+                  studentId: storedStudentId,
+                }),
+              });
+              data = res.ok ? await res.json() : null;
+              // Results would not be saved without a session, so ask to log in by hand
+              if (data && !data.student) setIsRegistrationModalOpen(true);
+            }
+
+            if (data) {
               if (data.student) {
                 const s = data.student;
                 const { academicYear, endDate } = getCurrentAcademicYear();
@@ -843,10 +861,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const studentId = progress.profile?.id;
     if (!studentId) return;
     try {
-      const res = await fetch(`/api/auth/student?studentId=${studentId}`);
+      const res = await fetch('/api/auth/student');
       if (res.ok) {
         const data = await res.json();
-        if (data.student) {
+        if (data.student?.id === studentId) {
           const isBotLinked = Boolean(data.student.isBotLinked);
           setProgress((prev) =>
             prev.profile && Boolean(prev.profile.isBotLinked) !== isBotLinked
@@ -877,11 +895,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!studentId) return '';
 
     try {
-      const res = await fetch('/api/link-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ studentId }),
-      });
+      const res = await fetch('/api/link-code', { method: 'POST' });
       const data = await res.json();
       if (data.code) {
         setProgress((prev) => {
@@ -968,7 +982,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
       // Fetch first 15-minute link code for bot
       if (studentDbId) {
-        fetch(`/api/link-code?studentId=${studentDbId}`)
+        fetch('/api/link-code')
           .then((r) => r.json())
           .then((cd) => {
             if (cd?.code) {
@@ -1026,11 +1040,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const loginUserByPhone = async (phone: string, studentId?: string): Promise<LoginResult> => {
     try {
       const cleanPhone = phone.trim();
-      const res = await fetch(
-        studentId
-          ? `/api/auth/student?studentId=${encodeURIComponent(studentId)}`
-          : `/api/auth/student?phone=${encodeURIComponent(cleanPhone)}`
-      );
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: cleanPhone, studentId }),
+      });
       if (!res.ok) {
         return { success: false, error: 'Server xatoligi yuz berdi' };
       }
@@ -1217,6 +1231,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const resetProgress = () => {
     setProgress(defaultProgress);
+    fetch('/api/auth/student', { method: 'DELETE' }).catch(() => {});
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(PROFILE_KEY);

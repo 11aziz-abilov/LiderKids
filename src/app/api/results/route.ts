@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { getSessionStudentId } from '@/lib/studentSession';
 import { REWARDS_CONFIG } from '@/config/rewardsConfig';
 
 export const dynamic = 'force-dynamic';
@@ -7,11 +8,17 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { studentId, subject, type, correct, total } = body;
+    const { subject, type, correct, total } = body;
 
-    if (!studentId || !type) {
+    const studentId = await getSessionStudentId();
+    // A tab still showing another child must not add results to this one
+    if (!studentId || (body.studentId && body.studentId !== studentId)) {
+      return NextResponse.json({ error: 'Avval hisobingizga kiring' }, { status: 401 });
+    }
+
+    if (!type) {
       return NextResponse.json(
-        { error: 'studentId va type talab qilinadi' },
+        { error: 'type talab qilinadi' },
         { status: 400 }
       );
     }

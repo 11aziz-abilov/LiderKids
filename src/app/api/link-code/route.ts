@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { getSessionStudentId } from '@/lib/studentSession';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,13 +9,12 @@ function generateRandom6Digit(): string {
   return randomInt(100000, 1000000).toString();
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const studentId = searchParams.get('studentId');
+    const studentId = await getSessionStudentId();
 
     if (!studentId) {
-      return NextResponse.json({ error: 'studentId talab qilinadi' }, { status: 400 });
+      return NextResponse.json({ error: 'Avval hisobingizga kiring' }, { status: 401 });
     }
 
     const now = new Date();
@@ -65,13 +65,12 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
-    const body = await request.json();
-    const { studentId } = body;
+    const studentId = await getSessionStudentId();
 
     if (!studentId) {
-      return NextResponse.json({ error: 'studentId talab qilinadi' }, { status: 400 });
+      return NextResponse.json({ error: 'Avval hisobingizga kiring' }, { status: 401 });
     }
 
     const now = new Date();
