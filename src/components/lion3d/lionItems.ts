@@ -13,6 +13,7 @@ import {
   torsoShell,
   type LionRig,
 } from './lionModel';
+import { newAccessory, newBackpack, newHat, newOutfit } from './lionNewItems';
 
 /** Market items (ids from marketData.ts) as 3D meshes */
 export function addItems(rig: LionRig, skull: THREE.Group, equipped: EquippedItems) {
@@ -24,7 +25,7 @@ export function addItems(rig: LionRig, skull: THREE.Group, equipped: EquippedIte
 
 // ---------- shared pieces ----------
 
-function starShape(r: number, points = 5, inner = 0.45) {
+export function starShape(r: number, points = 5, inner = 0.45) {
   const s = new THREE.Shape();
   for (let i = 0; i < points * 2; i++) {
     const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
@@ -36,13 +37,13 @@ function starShape(r: number, points = 5, inner = 0.45) {
   return s;
 }
 
-function solid(shape: THREE.Shape, depth: number) {
+export function solid(shape: THREE.Shape, depth: number) {
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 });
   g.translate(0, 0, -depth / 2);
   return g;
 }
 
-function badge(draw: (c: CanvasRenderingContext2D) => void) {
+export function badge(draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const c = canvas.getContext('2d')!;
@@ -55,7 +56,7 @@ function badge(draw: (c: CanvasRenderingContext2D) => void) {
   return new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
 }
 
-const textBadge = (text: string, color: string, size = 84, bg?: string) =>
+export const textBadge = (text: string, color: string, size = 84, bg?: string) =>
   badge((c) => {
     if (bg) {
       c.fillStyle = bg;
@@ -69,16 +70,16 @@ const textBadge = (text: string, color: string, size = 84, bg?: string) =>
   });
 
 /** Rectangular decal on the chest */
-const decal = (x: number, y: number, size: number, offset: number) =>
+export const decal = (x: number, y: number, size: number, offset: number) =>
   torsoPatch(y - size / 2, y + size / 2, () => x - size / 2, () => x + size / 2, offset);
 
 /** Point on the front of the torso */
-function onTorso(x: number, y: number, offset: number): [number, number, number] {
+export function onTorso(x: number, y: number, offset: number): [number, number, number] {
   const r = torsoRadius(y) + offset;
   return [x, y, 0.9 * Math.sqrt(Math.max(0, r * r - x * x))];
 }
 
-function sleeves(rig: LionRig, mat: THREE.Material, long: boolean, cuff?: THREE.Material) {
+export function sleeves(rig: LionRig, mat: THREE.Material, long: boolean, cuff?: THREE.Material) {
   for (const arm of rig.arms) {
     arm.shoulder.add(mesh(new THREE.CapsuleGeometry(0.146, 0.22, 10, 26), mat, 0, -0.14, 0));
     if (long) {
@@ -90,17 +91,17 @@ function sleeves(rig: LionRig, mat: THREE.Material, long: boolean, cuff?: THREE.
   }
 }
 
-function trousers(rig: LionRig, mat: THREE.Material) {
+export function trousers(rig: LionRig, mat: THREE.Material) {
   rig.torso.add(mesh(torsoShell(0.275, 0.66, 0.022), mat));
   for (const leg of rig.legs) leg.add(mesh(new THREE.CapsuleGeometry(0.19, 0.08, 8, 26), mat, 0, -0.1, 0));
 }
 
-function belt(rig: LionRig, y: number, mat: THREE.Material, h = 0.075, offset = 0.045) {
+export function belt(rig: LionRig, y: number, mat: THREE.Material, h = 0.075, offset = 0.045) {
   rig.torso.add(mesh(torsoShell(y - h / 2, y + h / 2, offset), mat));
 }
 
 /** Flared skirt with soft folds that swings a little */
-function skirt(rig: LionRig, top: number, bottom: number, flare: number, mat: THREE.Material, folds = 14, depth = 0.028) {
+export function skirt(rig: LionRig, top: number, bottom: number, flare: number, mat: THREE.Material, folds = 14, depth = 0.028) {
   const r0 = torsoRadius(top) + 0.03;
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 12; i++) {
@@ -126,7 +127,7 @@ function skirt(rig: LionRig, top: number, bottom: number, flare: number, mat: TH
 }
 
 /** Cloth hanging from the shoulders down the back */
-function cape(rig: LionRig, mat: THREE.Material, length: number, trim?: THREE.Material) {
+export function cape(rig: LionRig, mat: THREE.Material, length: number, trim?: THREE.Material) {
   const W = 26;
   const H = 18;
   const build = (v0: number, v1: number, lift: number, m: THREE.Material) => {
@@ -159,6 +160,7 @@ function cape(rig: LionRig, mat: THREE.Material, length: number, trim?: THREE.Ma
 // ---------- outfits ----------
 
 function outfit(rig: LionRig, id: string) {
+  newOutfit(rig, id);
   const add = (g: THREE.BufferGeometry, m: THREE.Material, p: [number, number, number] = [0, 0, 0]) => {
     const o = mesh(g, m, ...p);
     rig.torso.add(o);
@@ -379,7 +381,7 @@ function outfit(rig: LionRig, id: string) {
   }
 }
 
-function ribbonBow(color: string, scale = 1) {
+export function ribbonBow(color: string, scale = 1) {
   const g = new THREE.Group();
   const mat = cloth(color, { roughness: 0.4, sheen: 1 });
   for (const s of [1, -1]) {
@@ -430,6 +432,9 @@ function backpack(rig: LionRig, id: string) {
     backpack_rocket_boy: ['#3b82f6', '#1e40af'],
     backpack_neon: ['#111827', '#0f172a'],
     backpack_gold: ['#f6c22d', '#b7791f'],
+    backpack_panda: ['#ffffff', '#1f2937'],
+    backpack_dino_boy: ['#22c55e', '#15803d'],
+    backpack_strawberry_girl: ['#f43f5e', '#be123c'],
   };
   const [a, b] = colors[id] ?? colors.backpack_red;
   const isGold = id === 'backpack_gold';
@@ -448,6 +453,7 @@ function backpack(rig: LionRig, id: string) {
     rig.torso.add(mesh(torsoPatch(0.8, 1.36, (y) => strap(y) - 0.035, (y) => strap(y) + 0.035, 0.062), second));
   }
 
+  newBackpack(g, id);
   if (id === 'backpack_unicorn_girl') {
     g.add(mesh(new THREE.ConeGeometry(0.06, 0.3, 20), gold, 0.2, 0.52, 0));
     for (const s of [0, 1]) g.add(mesh(new THREE.ConeGeometry(0.06, 0.16, 16), main, 0.05 + s * 0.3, 0.43, 0));
@@ -490,6 +496,7 @@ function backpack(rig: LionRig, id: string) {
 function hat(skull: THREE.Group, id: string) {
   const g = new THREE.Group();
   skull.add(g);
+  newHat(g, id);
   const gold = metal('#f9c82e');
   const jewel = (color: string, r: number, x: number, y: number, z: number) =>
     g.add(mesh(new THREE.SphereGeometry(r, 18, 12), glossy(color, { roughness: 0.05 }), x, y, z));
@@ -666,6 +673,7 @@ function hat(skull: THREE.Group, id: string) {
 // ---------- accessories ----------
 
 function accessory(rig: LionRig, skull: THREE.Group, id: string) {
+  newAccessory(rig, skull, id);
   switch (id) {
     case 'winter_scarf': {
       const red = cloth('#dc2626', { roughness: 0.95 });
