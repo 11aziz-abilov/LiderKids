@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import MascotLion from '@/components/MascotLion';
+import { HeroLandscape, WinterChips } from '@/components/winter/WinterDecor';
 import SubjectCard from '@/components/SubjectCard';
 import DailyQuests from '@/components/DailyQuests';
 import StreakRewardsSection from '@/components/StreakRewardsSection';
@@ -76,10 +77,11 @@ export default function HomePage() {
   return (
     <div className="space-y-8 sm:space-y-10 pb-16">
       {/* Hero Welcome Banner */}
-      <section className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+      <section className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 winter:from-sky-600 winter:via-blue-700 winter:to-indigo-800 rounded-3xl p-6 sm:p-10 winter:pb-24 sm:winter:pb-24 text-white shadow-xl relative overflow-hidden">
+        <HeroLandscape />
         {/* Abstract shapes */}
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-10 w-48 h-48 bg-yellow-300/20 rounded-full blur-xl pointer-events-none" />
+        <div className="winter:hidden absolute bottom-0 left-1/3 -mb-10 w-48 h-48 bg-yellow-300/20 rounded-full blur-xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -126,9 +128,10 @@ export default function HomePage() {
               )}
             </div>
 
-            <p className="text-amber-100 text-sm sm:text-base font-medium max-w-xl">
+            <p className="text-amber-100 winter:text-sky-100 text-sm sm:text-base font-medium max-w-xl">
               Prezident maktabiga tayyorgarlik sari bugungi intellektual sarguzashtimizga xush kelibsiz! Testlar yeching, tangalar to‘plang va Sherchangizni rivojlantiring!
             </p>
+            <WinterChips />
           </div>
 
           {/* Quick Stat Pill Cards */}
@@ -138,7 +141,7 @@ export default function HomePage() {
                 🪙
               </div>
               <div>
-                <div className="text-[10px] sm:text-xs font-bold text-amber-100 uppercase">Jami tangalar</div>
+                <div className="text-[10px] sm:text-xs font-bold text-amber-100 winter:text-sky-100 uppercase">Jami tangalar</div>
                 <div className="text-xl font-black">{progress.coins} ta</div>
               </div>
             </div>
@@ -148,7 +151,7 @@ export default function HomePage() {
                 🔥
               </div>
               <div>
-                <div className="text-[10px] sm:text-xs font-bold text-amber-100 uppercase">Olovchalar (Streak)</div>
+                <div className="text-[10px] sm:text-xs font-bold text-amber-100 winter:text-sky-100 uppercase">Olovchalar (Streak)</div>
                 <div className="text-xl font-black">{progress.streaks} ta</div>
               </div>
             </div>

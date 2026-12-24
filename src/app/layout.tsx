@@ -14,7 +14,9 @@ import GlobalStreakModals from '@/components/GlobalStreakModals';
 import SherchaAiAssistantModal from '@/components/SherchaAiAssistantModal';
 import FloatingAiAssistantButton from '@/components/FloatingAiAssistantButton';
 import CustomCursor from '@/components/CustomCursor';
+import WinterScene from '@/components/winter/WinterScene';
 import { THEME_SCRIPT } from '@/lib/theme';
+import { SEASON_SCRIPT } from '@/lib/seasonScript';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -49,10 +51,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ';' + SEASON_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-amber-50/30 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-amber-400 selection:text-amber-950 font-sans overflow-x-hidden">
+      <body className="relative isolate min-h-full flex flex-col bg-amber-50/30 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-amber-400 selection:text-amber-950 font-sans overflow-x-hidden">
         <CustomCursor />
+        <WinterScene />
         <DeviceModeProvider>
           <GameProvider>
             <DeviceSelectorModal />
@@ -64,11 +67,11 @@ export default function RootLayout({
             <SherchaAiAssistantModal />
             <FloatingAiAssistantButton />
             <Header />
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-12">
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-12 winter:pb-56 md:winter:pb-52">
               {children}
             </main>
             <BottomNavigationBar />
-            <footer className="mt-auto border-t-2 border-amber-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 py-6 text-center text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 mb-16 md:mb-0">
+            <footer className="mt-auto border-t-2 border-amber-200 dark:border-zinc-800 winter:border-sky-200 dark:winter:border-sky-900 bg-white/60 dark:bg-zinc-900/60 winter:bg-white dark:winter:bg-slate-900 py-6 text-center text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 mb-16 md:mb-0">
               <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span>🦁</span>

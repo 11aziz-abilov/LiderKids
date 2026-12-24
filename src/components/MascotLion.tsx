@@ -7,6 +7,14 @@ import { Sparkles, Award, Zap, Heart, ShoppingBag, Music, Flame, Hand, Smile } f
 import Link from 'next/link';
 import type { LionAction } from './FullBodyLionCharacter';
 import Lion3D from './Lion3D';
+import { useWinter } from '@/lib/season';
+
+const WINTER_QUOTES: Partial<Record<LionAction, string[]>> = {
+  wave: ['Qor yog‘yapti! Issiq kiyindingmi? Yur, birga dars qilamiz! ❄️👋'],
+  dance: ['Qor parchalari bilan birga raqsga tushamiz! ❄️🎶'],
+  jump: ['Qor uyumidan sakrab o‘tamiz! Olg‘a! ⛄🚀'],
+  study: ['Qishki kechada kitob o‘qish — eng maza ish! 📚❄️'],
+};
 
 export default function MascotLion() {
   const { progress, lionStage } = useGame();
@@ -17,6 +25,17 @@ export default function MascotLion() {
   useEffect(() => () => clearTimeout(idleTimer.current), []);
 
   const isGirl = progress.profile?.gender === 'girl';
+  const winter = useWinter();
+
+  // Winter clothes only fill empty places: what the child bought and put on always stays
+  const own = progress.equippedItems || {};
+  const equipped = winter
+    ? {
+        ...own,
+        hat: own.hat || 'winter_beanie',
+        accessory: own.accessory || (own.outfit ? undefined : 'winter_scarf'),
+      }
+    : own;
 
   // Action quotes and speech
   const actionQuotes: Record<LionAction, string[]> = {
@@ -66,7 +85,7 @@ export default function MascotLion() {
 
   const triggerAction = (newAction: LionAction) => {
     setAction(newAction);
-    const quotes = actionQuotes[newAction];
+    const quotes = winter ? [...actionQuotes[newAction], ...(WINTER_QUOTES[newAction] || [])] : actionQuotes[newAction];
     const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
     setSpeechText(randomQuote);
 
@@ -97,7 +116,7 @@ export default function MascotLion() {
     : lionStage.title;
 
   return (
-    <div className="relative w-full bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent dark:from-amber-900/20 dark:to-transparent rounded-3xl p-6 sm:p-8 border-4 border-amber-300 dark:border-amber-800 shadow-xl overflow-hidden backdrop-blur-sm">
+    <div className="relative w-full bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent dark:from-amber-900/20 dark:to-transparent winter:from-sky-200 winter:via-sky-100 winter:to-white dark:winter:from-sky-950 dark:winter:via-slate-900 dark:winter:to-slate-900 rounded-3xl p-6 sm:p-8 border-4 border-amber-300 dark:border-amber-800 winter:border-sky-300 dark:winter:border-sky-800 shadow-xl overflow-hidden backdrop-blur-sm">
       {/* Background Decorative Rings */}
       <div className="absolute top-2 right-4 text-3xl animate-bounce duration-1000 select-none">✨</div>
       <div className="absolute bottom-4 left-6 text-2xl animate-pulse select-none">⭐</div>
@@ -134,16 +153,19 @@ export default function MascotLion() {
             </AnimatePresence>
 
             {/* Glowing Base Halo */}
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-orange-400 rounded-full blur-2xl opacity-35 group-hover:opacity-65 transition-opacity pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-orange-400 winter:from-sky-300 winter:to-indigo-300 rounded-full blur-2xl opacity-35 group-hover:opacity-65 transition-opacity pointer-events-none" />
 
             {/* 3D LION / LIONESS CHARACTER */}
-            <Lion3D
+            <div className="relative">
+              <div className="hidden winter:block absolute bottom-0 left-1/2 h-16 w-72 max-w-full -translate-x-1/2 rounded-[50%] bg-gradient-to-b from-white to-sky-100 dark:from-slate-200 dark:to-slate-400 shadow-[0_6px_16px_rgba(56,120,190,.25)]" />
+              <Lion3D
               grade={progress.grade}
               gender={progress.profile?.gender || 'boy'}
-              equipped={progress.equippedItems || {}}
+              equipped={equipped}
               action={action}
               className="w-72 h-96 max-w-full"
-            />
+              />
+            </div>
 
             {/* Click me hint badge */}
             <span className="mt-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap transition-transform group-hover:scale-105 flex items-center gap-1">
@@ -241,7 +263,7 @@ export default function MascotLion() {
               <span>{isGirl ? 'Malika Shercha aytadi:' : 'Shercha aytadi:'}</span>
             </div>
             <p className="text-base sm:text-lg font-semibold text-zinc-800 dark:text-zinc-100 italic">
-              &quot;{speechText || lionStage.quote}&quot;
+              &quot;{speechText || (winter ? 'Brr, tashqarida qor! Issiq choy ichib olib, bugungi darslarni birga yechamiz! ❄️' : lionStage.quote)}&quot;
             </p>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-2">
               {lionStage.description}

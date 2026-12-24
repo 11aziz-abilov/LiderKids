@@ -495,6 +495,37 @@ function hat(skull: THREE.Group, id: string) {
     g.add(mesh(new THREE.SphereGeometry(r, 18, 12), glossy(color, { roughness: 0.05 }), x, y, z));
 
   switch (id) {
+    // Seasonal clothes, not sold in the market
+    case 'winter_beanie': {
+      const wool = cloth('#dc2626', { roughness: 0.95 });
+      const fluff = cloth('#ffffff', { roughness: 1, sheen: 1 });
+      g.position.set(0, 0.37, 0);
+      g.rotation.x = -0.1;
+      const dome = new THREE.SphereGeometry(0.54, 120, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+      const p = dome.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        // Knitted ribs, fading out towards the pompom
+        const flat = Math.hypot(p.getX(i), p.getZ(i));
+        const k = 1 + Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * 24) * 0.018 * (flat / 0.54);
+        p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.86, p.getZ(i) * k);
+      }
+      dome.computeVertexNormals();
+      g.add(mesh(dome, wool));
+      const cuff = mesh(new THREE.TorusGeometry(0.535, 0.085, 16, 64), fluff, 0, 0.02, 0);
+      cuff.rotation.x = Math.PI / 2;
+      cuff.scale.z = 1.2;
+      g.add(cuff);
+      const bobble = new THREE.IcosahedronGeometry(0.135, 5);
+      const b = bobble.attributes.position;
+      for (let i = 0; i < b.count; i++) {
+        const [x, y, z] = [b.getX(i), b.getY(i), b.getZ(i)];
+        const k = 1 + Math.sin(x * 70) * Math.sin(y * 70) * Math.sin(z * 70) * 0.09;
+        b.setXYZ(i, x * k, y * k, z * k);
+      }
+      bobble.computeVertexNormals();
+      g.add(mesh(bobble, fluff, 0, 0.53, 0));
+      break;
+    }
     case 'crown_gold': {
       g.position.set(0, 0.5, 0.03);
       g.rotation.x = -0.06;
@@ -636,6 +667,23 @@ function hat(skull: THREE.Group, id: string) {
 
 function accessory(rig: LionRig, skull: THREE.Group, id: string) {
   switch (id) {
+    case 'winter_scarf': {
+      const red = cloth('#dc2626', { roughness: 0.95 });
+      const white = cloth('#ffffff', { roughness: 0.95 });
+      const wrap = mesh(new THREE.TorusGeometry(0.33, 0.095, 18, 56), red, 0, 1.29, 0.01);
+      wrap.rotation.x = Math.PI / 2 + 0.1;
+      rig.torso.add(wrap);
+      rig.torso.add(mesh(new THREE.SphereGeometry(0.105, 24, 16), red, ...onTorso(0.15, 1.2, 0.09)));
+      const strip = (y0: number, y1: number, lift: number, mat: THREE.Material) =>
+        rig.torso.add(mesh(torsoPatch(y0, y1, () => 0.075, () => 0.235, lift), mat));
+      strip(0.74, 1.2, 0.05, red);
+      strip(0.82, 0.86, 0.056, white);
+      strip(0.92, 0.96, 0.056, white);
+      for (let i = 0; i < 5; i++) {
+        rig.torso.add(mesh(new THREE.CapsuleGeometry(0.012, 0.05, 4, 8), white, ...onTorso(0.09 + i * 0.033, 0.71, 0.05)));
+      }
+      break;
+    }
     case 'glasses_genius':
       skull.add(buildGlasses('#d9a514'));
       // The study action must not add a second pair

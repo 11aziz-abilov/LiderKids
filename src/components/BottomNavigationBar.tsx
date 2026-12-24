@@ -41,7 +41,7 @@ export default function BottomNavigationBar() {
   return (
     <nav
       aria-label="Mobil navigatsiya"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-t-2 border-amber-200 dark:border-zinc-800 shadow-[0_-8px_24px_rgba(245,158,11,0.08)] py-1.5 px-2 pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-t-2 border-amber-200 dark:border-zinc-800 winter:border-sky-200 dark:winter:border-sky-900 shadow-[0_-8px_24px_rgba(245,158,11,0.08)] py-1.5 px-2 pb-safe"
     >
       <div className="max-w-md mx-auto flex items-stretch gap-0.5 overflow-x-auto overscroll-x-contain touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {navItems.map((item) => {

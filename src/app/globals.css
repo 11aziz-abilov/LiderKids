@@ -3,6 +3,9 @@
 /* Day / night theme is chosen by <html data-theme>, see ThemeToggle.tsx */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Winter look (December to February), see lib/season.ts. Declared after dark, so winter wins over it */
+@custom-variant winter (&:where([data-season=winter], [data-season=winter] *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -76,6 +79,31 @@ html, body {
 [data-device="tablet"] section > .grid.lg\:grid-cols-4,
 [data-device="tablet"] section > .grid.lg\:grid-cols-3 {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Winter sky behind every page; the hills are drawn by WinterScene.tsx */
+[data-season="winter"] body {
+  background: linear-gradient(#d9ecfb, #f1f8fe 45%, #e3f0fa);
+}
+
+[data-season="winter"][data-theme="dark"] body {
+  background: linear-gradient(#081223, #0c1a30 50%, #10223d);
+}
+
+.garland-blink {
+  animation: garland-blink 2.2s ease-in-out infinite;
+}
+
+@keyframes garland-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland-blink {
+    animation: none;
+  }
 }
 
 /* Safe area padding for mobile devices */

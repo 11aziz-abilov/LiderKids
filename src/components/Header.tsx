@@ -9,6 +9,7 @@ import { GradeLevel } from '@/types';
 import { Flame, Coins, Volume2, VolumeX, BookOpen, CheckCircle2, Trophy, Crown, User, GraduationCap, ShoppingBag, Smartphone, Tablet, Laptop, Swords } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
+import { Garland, LogoHat } from './winter/WinterDecor';
 
 export default function Header() {
   const pathname = usePathname();
@@ -38,16 +39,17 @@ export default function Header() {
   const grades: GradeLevel[] = [1, 2, 3, 4];
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b-2 border-amber-200 dark:border-zinc-800 shadow-sm transition-colors">
+    <header className="sticky top-0 z-50 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b-2 border-amber-200 dark:border-zinc-800 winter:border-sky-200 dark:winter:border-sky-900 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between py-2 lg:py-0 lg:h-20 gap-x-3 gap-y-2">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
             <motion.div
               whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
-              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-md text-2xl"
+              className="relative w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-md text-2xl"
             >
               🦁
+              <LogoHat />
             </motion.div>
             <div className="flex flex-col">
               <span className="text-xl sm:text-2xl font-black tracking-tight text-amber-500 group-hover:text-amber-600 transition-colors">
@@ -249,6 +251,7 @@ export default function Header() {
           </nav>
         )}
       </div>
+      <Garland />
     </header>
   );
 }
